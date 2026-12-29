@@ -2,6 +2,7 @@ import { createPortal } from "react-dom";
 import { Link, Outlet } from "react-router-dom";
 import type { ReactNode } from "react";
 import { useLayoutEffect, useState } from "react";
+import { AnnouncementBanner } from "@/components/announcement-banner";
 export function useHeaderSlots(center: ReactNode, right?: ReactNode) {
   const [ready, setReady] = useState(false);
   useLayoutEffect(() => {
@@ -21,6 +22,7 @@ export function useHeaderSlots(center: ReactNode, right?: ReactNode) {
 export function Layout() {
   return (
     <>
+      <AnnouncementBanner />
       <header className="sticky top-0 z-30 py-3.5 glass-bar">
         <div className="max-w-7xl mx-auto flex items-center gap-3 px-4 sm:px-6 h-11">
           <Link
