@@ -92,9 +92,7 @@ export const DEFAULT_FILTER_OPTIONS: ArtistFilterOptions = {
   showStarred: false,
   showAlts: true,
 };
-export const ANNOUNCEMENT_MESSAGE = `# Hi.
-
-ArtistGrid has been going for over a year now. In that time we've received nothing in donations. Donations help us improve the site and keep building it.`;
+export const ANNOUNCEMENT_MESSAGE = `As you may be aware, yesterday LEAKED.CX has announced that it will be permanently shutting down. We recommend [LEAK.PUB](https://leak.pub), an alternative site in the spirit of LEAKED.CX (though not affiliated with the original team).`;
 export function trackEvent(eventName: string, props?: Record<string, string | boolean | number>): void {
   if (typeof window === "undefined") return;
   window.plausible?.(eventName, props ? { props } : undefined);

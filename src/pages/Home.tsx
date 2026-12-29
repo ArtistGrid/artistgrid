@@ -79,9 +79,8 @@ export default function ArtistGallery() {
     return "";
   });
   const [activeModal, setActiveModal] = useState<null | "info" | "donate" | "announcement">(() => {
-    const legacyHash = hashString(ANNOUNCEMENT_MESSAGE);
     const storedHash = localStorage.getItem(LOCAL_STORAGE_KEYS.MESSAGE_HASH);
-    return isAnnouncementDismissed(storedHash, legacyHash) ? null : "announcement";
+    return isAnnouncementDismissed(storedHash, ANNOUNCEMENT_MESSAGE) ? null : "announcement";
   });
   const [filterOptions, setFilterOptions] = useLocalStorage<ArtistFilterOptions>(
     LOCAL_STORAGE_KEYS.FILTER_OPTIONS,
@@ -114,9 +113,7 @@ export default function ArtistGallery() {
     }
   }, [searchQuery, settings.behavior.rememberSearch]);
   const storeDismissalHash = useCallback(() => {
-    void computeDismissalHash(ANNOUNCEMENT_MESSAGE)
-      .then((h) => safeSetItem(LOCAL_STORAGE_KEYS.MESSAGE_HASH, h))
-      .catch(() => {});
+    safeSetItem(LOCAL_STORAGE_KEYS.MESSAGE_HASH, computeDismissalHash(ANNOUNCEMENT_MESSAGE));
   }, []);
   const handleDismissAnnouncement = useCallback(() => {
     setActiveModal(null);
@@ -128,12 +125,8 @@ export default function ArtistGallery() {
   }, [storeDismissalHash]);
   useEffect(() => {
     const storedHash = localStorage.getItem(LOCAL_STORAGE_KEYS.MESSAGE_HASH);
-    if (storedHash && !storedHash.startsWith("v2:") && storedHash === hashString(ANNOUNCEMENT_MESSAGE)) {
-      void computeDismissalHash(ANNOUNCEMENT_MESSAGE)
-        .then((h) => safeSetItem(LOCAL_STORAGE_KEYS.MESSAGE_HASH, h))
-        .catch(() => {});
-    }
-  }, []);
+    if (storedHash === hashString(ANNOUNCEMENT_MESSAGE)) storeDismissalHash();
+  }, [storeDismissalHash]);
   useEffect(() => {
     if (deferredQuery && deferredQuery !== prevQueryRef.current) trackEvent("Search", { query: deferredQuery });
     prevQueryRef.current = deferredQuery;

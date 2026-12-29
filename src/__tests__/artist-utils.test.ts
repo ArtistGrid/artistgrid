@@ -164,14 +164,17 @@ describe("sheet-title artist fallback", () => {
   });
 });
 describe("announcement dismissal hash", () => {
-  it("prefixes a 16-char hex hash with v2:", async () => {
-    const hash = await computeDismissalHash("hello");
+  it("prefixes a 16-char hex hash with v2:", () => {
+    const hash = computeDismissalHash("hello");
     expect(hash).toMatch(/^v2:[0-9a-f]{16}$/);
   });
-  it("treats any v2: stored hash as dismissed", () => {
-    expect(isAnnouncementDismissed("v2:deadbeefdeadbeef", "legacy")).toBe(true);
-    expect(isAnnouncementDismissed("legacy", "legacy")).toBe(true);
-    expect(isAnnouncementDismissed(null, "legacy")).toBe(false);
-    expect(isAnnouncementDismissed("other", "legacy")).toBe(false);
+  it("treats v2 and legacy hashes of the current message as dismissed", () => {
+    expect(isAnnouncementDismissed(computeDismissalHash("hello"), "hello")).toBe(true);
+    expect(isAnnouncementDismissed(hashString("hello"), "hello")).toBe(true);
+  });
+  it("does not treat a missing hash or a different message's hash as dismissed", () => {
+    expect(isAnnouncementDismissed(null, "new")).toBe(false);
+    expect(isAnnouncementDismissed(computeDismissalHash("old"), "new")).toBe(false);
+    expect(isAnnouncementDismissed(hashString("old"), "new")).toBe(false);
   });
 });

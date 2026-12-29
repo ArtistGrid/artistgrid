@@ -1,5 +1,5 @@
 import type { Artist } from "@/types";
-import { fastHash } from "./hash";
+import { fastHashSync } from "./hash";
 export function hashString(str: string): string {
   let hash = 0;
   for (let i = 0; i < str.length; i++) {
@@ -63,10 +63,10 @@ export function getArtistNameFromSheetTitle(title: unknown): string {
     .replace(/\s{2,}/g, " ")
     .trim();
 }
-export function isAnnouncementDismissed(storedHash: string | null, legacyHash: string): boolean {
+export function isAnnouncementDismissed(storedHash: string | null, message: string): boolean {
   if (!storedHash) return false;
-  return storedHash.startsWith("v2:") || storedHash === legacyHash;
+  return storedHash === computeDismissalHash(message) || storedHash === hashString(message);
 }
-export async function computeDismissalHash(message: string): Promise<string> {
-  return `v2:${await fastHash(message)}`;
+export function computeDismissalHash(message: string): string {
+  return `v2:${fastHashSync(message)}`;
 }

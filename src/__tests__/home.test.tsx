@@ -4,6 +4,8 @@ import { MemoryRouter } from "react-router-dom";
 import ArtistGallery from "@/pages/Home";
 import { PlayerProvider } from "@/providers";
 import { SettingsProvider } from "@/hooks/use-settings";
+import { computeDismissalHash } from "@/lib/artist-utils";
+import { ANNOUNCEMENT_MESSAGE, LOCAL_STORAGE_KEYS } from "@/lib/home-constants";
 beforeAll(() => {
   window.HTMLMediaElement.prototype.play = vi.fn().mockResolvedValue(undefined);
   window.HTMLMediaElement.prototype.pause = vi.fn();
@@ -38,6 +40,16 @@ describe("Home (ArtistGallery)", () => {
     render(wrap(<ArtistGallery />));
     await waitFor(() => expect(screen.getByText("Kanye West")).toBeInTheDocument());
     expect(screen.getByText("Drake")).toBeInTheDocument();
+  });
+  it("shows the announcement to visitors who dismissed an older one, then remembers the new dismissal", async () => {
+    localStorage.setItem(LOCAL_STORAGE_KEYS.MESSAGE_HASH, computeDismissalHash("an older announcement"));
+    render(wrap(<ArtistGallery />));
+    fireEvent.click(await screen.findByText("Got it!"));
+    expect(localStorage.getItem(LOCAL_STORAGE_KEYS.MESSAGE_HASH)).toBe(computeDismissalHash(ANNOUNCEMENT_MESSAGE));
+    cleanup();
+    render(wrap(<ArtistGallery />));
+    await waitFor(() => expect(screen.getByText("Kanye West")).toBeInTheDocument());
+    expect(screen.queryByText("Got it!")).not.toBeInTheDocument();
   });
   it("shows error message when CSV fetch fails", async () => {
     mockCsv("", false);

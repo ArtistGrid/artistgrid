@@ -1,4 +1,6 @@
 import { type Page } from "@playwright/test";
+import { computeDismissalHash } from "../src/lib/artist-utils";
+import { ANNOUNCEMENT_MESSAGE, LOCAL_STORAGE_KEYS } from "../src/lib/home-constants";
 
 export const TRACKER_ID = "abc123def456ghi789jklmno";
 
@@ -86,9 +88,10 @@ export async function mockSite(page: Page): Promise<void> {
 }
 
 export async function dismissAnnouncement(page: Page): Promise<void> {
-  await page.addInitScript(() => {
-    window.localStorage.setItem("artistGridMessageHash", "v2:e2e-test");
-  });
+  await page.addInitScript(([key, hash]) => window.localStorage.setItem(key, hash), [
+    LOCAL_STORAGE_KEYS.MESSAGE_HASH,
+    computeDismissalHash(ANNOUNCEMENT_MESSAGE),
+  ] as const);
 }
 
 export async function waitForImages(page: Page): Promise<void> {
